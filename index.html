@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7fa">
+<title>LINK OS</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f5f7fa;--card:#fff;--field:#f8fafc;--text:#182437;--muted:#718096;--line:#dce3ec;--accent:#315eaa;--soft:#eaf1fc;--good:#23754b;--goodbg:#e9f7ef;--warn:#a34c15;--warnbg:#fff1e5;--danger:#b53b42;--on:#fff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1421;--card:#152031;--field:#101b2b;--text:#eef4ff;--muted:#a9b8cc;--line:#2b3a50;--accent:#87aeff;--soft:#1e3150;--good:#92dfb2;--goodbg:#183729;--warn:#ffc186;--warnbg:#39291d;--danger:#ff9da1;--on:#0c1421}
+body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:600px;margin:auto;padding:16px 16px 38px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:16px}
+h1{font-size:32px;line-height:1.15;letter-spacing:1.5px;margin:0}.subtitle{font-size:13px;color:var(--muted);margin:5px 0 0}.version{font-size:11px;color:var(--muted);margin:5px 0 0}
+.switches{display:flex;gap:6px;flex-shrink:0}
+button,input,select,textarea{font:inherit;color:var(--text)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:10px 12px;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}.pill{border-radius:999px;font-size:12px;padding:8px 10px;white-space:nowrap}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+nav button{font-size:13px;padding:11px 4px;white-space:nowrap}.active,.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+section,.item{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px;margin-bottom:12px}
+h2{font-size:19px;margin:0 0 10px}h3{font-size:17px;margin:0;overflow-wrap:anywhere}
+label{display:block;font-size:12px;font-weight:650;margin:0 0 3px}
+input,select,textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}
+textarea{height:44px;resize:vertical}textarea:focus{min-height:84px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=checkbox]{width:20px;height:20px;min-height:20px}
+.field{margin-bottom:8px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.formhead{position:sticky;top:0;z-index:2;background:var(--card);padding-bottom:8px}.formhead h2{margin:0}
+.formhead button{min-height:44px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.actions button,.actions a{flex:1;min-width:70px;font-size:13px;text-align:center}
+.buttonlink{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--accent);font-weight:600;text-decoration:none}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;min-width:0}.stat strong{font-size:23px;display:block;font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--muted)}
+.tag{display:inline-block;border-radius:999px;background:var(--soft);color:var(--accent);font-size:11px;font-weight:650;padding:4px 8px;max-width:100%;overflow-wrap:anywhere}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.good{background:var(--goodbg);color:var(--good)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.muted{font-size:12px;color:var(--muted);margin:5px 0;overflow-wrap:anywhere}.detail{font-size:14px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.empty{color:var(--muted);font-size:14px;text-align:center;padding:24px 8px}
+.notice{font-size:13px;padding:9px 10px;background:var(--soft);color:var(--accent);border-radius:10px;margin-bottom:10px;overflow-wrap:anywhere}.error{background:var(--warnbg);color:var(--warn)}.danger{color:var(--danger)}
+footer{font-family:system-ui,sans-serif;text-align:center;color:var(--muted);font-size:12px;font-weight:400;line-height:1.5;margin:12px 0 0;padding:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>LINK OS</h1><p class="subtitle" data-t="subtitle"></p><p class="version">v1.0.0</p></div><div class="switches"><button class="pill" id="lang"></button><button class="pill" id="theme"></button></div></header>
+<nav aria-label="Navigation"><button data-tab="add" data-t="add"></button><button data-tab="list" data-t="list"></button><button data-tab="review" data-t="review"></button><button data-tab="settings" data-t="settings"></button></nav>
+<div id="notice" class="notice" role="status" hidden></div>
+<div id="add">
+<section><form id="form" novalidate>
+<div class="row formhead"><h2 id="formTitle"></h2><div><button type="button" id="cancel" data-t="cancel" hidden></button> <button class="primary" id="save" type="submit" data-t="save"></button></div></div>
+<div class="field"><label for="url" data-t="urlLabel"></label><input id="url" type="url" inputmode="url" placeholder="https://" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="4096"><p class="muted" id="detect" aria-live="polite"></p></div>
+<div class="field"><label for="title" data-t="titleLabel"></label><input id="title" maxlength="240" data-ph="titlePh" autocomplete="off"></div>
+<div class="grid">
+<div class="field"><label for="creator" data-t="creatorLabel"></label><input id="creator" maxlength="120" data-ph="creatorPh" autocomplete="off"></div>
+<div class="field"><label for="category" data-t="categoryLabel"></label><select id="category"></select></div>
+</div>
+<div class="field"><label for="note" data-t="noteLabel"></label><textarea id="note" maxlength="1500" rows="1" data-ph="notePh"></textarea></div>
+<p class="muted" data-t="autoInfo"></p>
+</form></section></div>
+<div id="list" hidden>
+<div class="summary" id="stats"></div>
+<section><div class="field"><label for="search" data-t="search"></label><input id="search" type="search" data-ph="search" autocomplete="off"></div><div class="grid">
+<div class="field"><label for="filterCategory" data-t="category"></label><select id="filterCategory"></select></div>
+<div class="field"><label for="filterService" data-t="service"></label><select id="filterService"></select></div>
+<div class="field"><label for="filterStatus" data-t="status"></label><select id="filterStatus"></select></div>
+<div class="field"><label for="sort" data-t="sort"></label><select id="sort"></select></div>
+</div></section><div id="items"></div></div>
+<div id="review" hidden><div class="summary" id="reviewStats"></div><section><h2 data-t="reviewTitle"></h2><p class="muted" data-t="reviewInfo"></p></section><div id="queue"></div></div>
+<div id="settings" hidden>
+<section><h2 data-t="categories"></h2><form id="catForm"><label for="catName" data-t="newCat"></label><div class="row" style="flex-wrap:nowrap"><input id="catName" data-ph="catPh" maxlength="40" required><button type="submit" data-t="save"></button></div></form><div id="catItems"></div></section>
+<section><h2 data-t="metadata"></h2><label class="row"><span data-t="autoSetting"></span><input id="autoEnabled" type="checkbox"></label><p class="muted" data-t="privacy"></p></section>
+<section><h2 data-t="backup"></h2><p class="muted" data-t="localInfo"></p><div class="actions"><button id="export" data-t="export"></button><button id="import" data-t="import"></button><input type="file" id="file" accept=".json,application/json" hidden></div></section>
+</div>
+<footer><div>Built on iPhone</div><div>100 Days of Building — DAY 19</div><div>Build. Learn. Repeat.</div></footer>
+</main>
+<script>
+"use strict";
+const KEY="link_os_v1",VERSION="1.0.0",$=id=>document.getElementById(id);
+const D={
+ja:{subtitle:"保存する。整理する。行動する。",add:"登録",list:"一覧",review:"レビュー",settings:"設定",newLink:"リンク登録",editLink:"リンク編集",save:"保存",cancel:"取消",urlLabel:"URL（必須）",titleLabel:"タイトル（任意）",creatorLabel:"投稿者・著者（任意）",categoryLabel:"カテゴリ（任意）",noteLabel:"メモ（任意）",titlePh:"タイトルを入力",creatorPh:"投稿者名を入力",notePh:"メモを入力",select:"選択してください",autoInfo:"YouTube・Spotify・Apple Musicは対応する公開リンクの情報を取得します。他は手入力できます。",search:"検索",category:"カテゴリ",service:"サービス",status:"状態",sort:"並べ替え",all:"すべて",pending:"未確認",done:"確認済み",newest:"新しい順",oldest:"古い順",titleSort:"タイトル順",reviewTitle:"未確認リンク",reviewInfo:"保存したリンクを確認し、必要に応じて確認済みにしましょう。",empty:"リンクがありません。",queueEmpty:"未確認のリンクはありません。",open:"開く",edit:"編集",remove:"削除",mark:"確認済みにする",undo:"未確認に戻す",categories:"カテゴリ",newCat:"カテゴリを追加",catPh:"例：旅行",rename:"名称変更",catDelete:"削除すると該当リンクは未分類になります。続けますか？",metadata:"自動取得",autoSetting:"対応サービスの自動取得",privacy:"自動取得をONにすると、対応する公開コンテンツIDがYouTube・Spotify・AppleのAPIに送信されます。その他のリンク・メモ・カテゴリは端末内に保存されます。",backup:"バックアップ",export:"エクスポート",import:"復元",localInfo:"データはこの端末のブラウザに保存されます。消失に備え定期的にバックアップしてください。",other:"その他",uncategorized:"未分類",detected:"サービス",invalid:"有効なhttp://またはhttps://のURLを入力してください。",duplicate:"同じURLが既に登録されています。",saving:"取得中…",fetched:"リンク情報を取得しました。",failed:"自動取得できませんでした。手入力で保存できます。",manual:"タイトル・投稿者は手入力できます。",saved:"保存しました。",updated:"更新しました。",deleted:"削除しました。",deleteConfirm:"このリンクを削除しますか？",restoreConfirm:"現在のデータをバックアップの内容で置き換えますか？事前にエクスポートしてください。",restored:"復元しました。",badBackup:"バックアップ形式が正しくありません。既存データは変更していません。",storageError:"保存領域にアクセスできません。既存データを保護するため保存を停止しました。",conflict:"別の画面でデータが更新されました。変更を保存せず、再読み込みしてください。",badCat:"カテゴリ名が空、長すぎる、または重複しています。",renamePrompt:"新しいカテゴリ名",exported:"バックアップを作成しました。",urlHint:"リンクを貼り付けてください。",restoreOnly:"保存データの読み込みに失敗しました。バックアップの復元のみ可能です。"},
+en:{subtitle:"Save. Organize. Act.",add:"Add",list:"Links",review:"Review",settings:"Settings",newLink:"Add link",editLink:"Edit link",save:"Save",cancel:"Cancel",urlLabel:"URL (required)",titleLabel:"Title (optional)",creatorLabel:"Creator (optional)",categoryLabel:"Category (optional)",noteLabel:"Note (optional)",titlePh:"Enter a title",creatorPh:"Enter a creator",notePh:"Enter a note",select:"Select an option",autoInfo:"Auto-fill details from supported public YouTube, Spotify and Apple Music links. Other links can be entered manually.",search:"Search",category:"Category",service:"Service",status:"Status",sort:"Sort by",all:"All",pending:"Unreviewed",done:"Reviewed",newest:"Newest first",oldest:"Oldest first",titleSort:"Title",reviewTitle:"Unreviewed links",reviewInfo:"Revisit saved links and mark them as reviewed when ready.",empty:"No links found.",queueEmpty:"No unreviewed links.",open:"Open",edit:"Edit",remove:"Delete",mark:"Mark reviewed",undo:"Mark unreviewed",categories:"Categories",newCat:"Add a category",catPh:"e.g. Travel",rename:"Rename",catDelete:"Links in this category will become uncategorized. Continue?",metadata:"Auto-fill",autoSetting:"Auto-fill supported services",privacy:"Auto-fill sends supported public content IDs to YouTube, Spotify or Apple APIs. Other links, notes and categories stay in this browser.",backup:"Backup",export:"Export",import:"Restore",localInfo:"Data is stored in this browser. Export backups regularly to protect your data.",other:"Other",uncategorized:"Uncategorized",detected:"Service",invalid:"Enter a valid http:// or https:// URL.",duplicate:"This URL is already saved.",saving:"Fetching…",fetched:"Link information retrieved.",failed:"Auto-fill failed. You can still enter details manually.",manual:"Enter the title and creator manually.",saved:"Saved.",updated:"Updated.",deleted:"Deleted.",deleteConfirm:"Delete this link?",restoreConfirm:"Replace current data with this backup? Export a copy first.",restored:"Restored.",badBackup:"Invalid backup. Existing data has not been changed.",storageError:"Storage is unavailable. Saving has stopped to protect existing data.",conflict:"Data changed in another window. Reload without saving your changes.",badCat:"The category name is empty, too long or already exists.",renamePrompt:"New category name",exported:"Backup created.",urlHint:"Paste a link to get started.",restoreOnly:"Saved data could not be loaded. Only backup restoration is available."}};
+const BASE=[["sns","SNS","Social"],["anime","アニメ","Anime"],["movies","映画・ドラマ","Movies & TV"],["music","音楽","Music"],["fashion","ファッション","Fashion"],["food","グルメ","Food & Drink"],["travel","旅行","Travel"],["shopping","ショッピング","Shopping"],["learning","学習","Learning"],["work","仕事","Work"]];
+const PROVIDERS=[
+["YouTube",["youtube.com","youtu.be","youtube-nocookie.com"]],["Instagram",["instagram.com"]],["X",["x.com","twitter.com"]],["TikTok",["tiktok.com"]],["Pinterest",["pinterest.com","pinterest.jp","pin.it"]],["Reddit",["reddit.com","redd.it"]],["Spotify",["spotify.com","spotify.link"]],["Apple Music",["music.apple.com"]],["SoundCloud",["soundcloud.com"]],["Netflix",["netflix.com"]],["Crunchyroll",["crunchyroll.com"]],["MyAnimeList",["myanimelist.net"]],["AniList",["anilist.co"]],["Letterboxd",["letterboxd.com","boxd.it"]],["IMDb",["imdb.com"]],["Google Maps",["maps.google.com","maps.app.goo.gl"]],["Amazon",["amazon.com","amazon.co.jp","amazon.co.uk","amazon.de","amazon.fr","amazon.ca","amazon.com.au","amazon.in","amazon.it","amazon.es","amzn.to","amzn.asia"]],["Airbnb",["airbnb.com","airbnb.jp","airbnb.co.uk","airbnb.fr","airbnb.de","airbnb.com.au"]],["note",["note.com"]],["GitHub",["github.com"]]];
+function fresh(){return {schema:1,lang:"ja",theme:"light",auto:true,categories:BASE.map(([id,ja,en])=>({id,ja,en})),items:[]}}
+let s=fresh(),raw=null,broken=false,tab="add",editing=null,timer,requestId=0,controller,autoValues={},fetchKey="",detectStatus="urlHint";
+function tr(k){return D[s.lang][k]||k}
+function urlOf(v){try{const u=new URL(String(v).trim());return /^https?:$/.test(u.protocol)&&u.hostname&&!u.username&&!u.password&&u.href.length<=4096?u:null}catch{return null}}
+function validId(v){return typeof v==="string"&&/^[a-zA-Z0-9_-]{1,90}$/.test(v)}
+function str(v,max){return typeof v==="string"&&v.length<=max}
+function timestamp(v){return typeof v==="string"&&/^\d{4}-\d\d-\d\dT/.test(v)&&Number.isFinite(Date.parse(v))}
+function validate(x){if(!x||x.schema!==1||!["ja","en"].includes(x.lang)||!["light","dark"].includes(x.theme)||typeof x.auto!=="boolean"||!Array.isArray(x.categories)||!Array.isArray(x.items)||x.categories.length>500||x.items.length>10000)return false;
+const cats=new Set(),ids=new Set(),urls=new Set();
+for(const c of x.categories){if(!c||!validId(c.id)||cats.has(c.id)||!str(c.ja,40)||!str(c.en,40)||!c.ja.trim()||!c.en.trim())return false;cats.add(c.id)}
+for(const a of x.items){const u=a&&urlOf(a.url);if(!a||!validId(a.id)||ids.has(a.id)||!u||u.href!==a.url||urls.has(a.url)||!str(a.title,240)||!str(a.creator,120)||!str(a.note,1500)||!(a.category===""||cats.has(a.category))||!timestamp(a.created)||!timestamp(a.updated)||typeof a.reviewed!=="boolean")return false;ids.add(a.id);urls.add(a.url)}
+return true}
+try{raw=localStorage.getItem(KEY);if(raw!==null){const a=JSON.parse(raw);if(!validate(a))throw Error("invalid");s=a}}catch{broken=true}
+const copy=()=>JSON.parse(JSON.stringify(s)),uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+function notice(k,err=false){$("notice").textContent=tr(k);$("notice").className="notice"+(err?" error":"");$("notice").hidden=false}
+function hideNotice(){$("notice").hidden=true}
+function persist(next,recover=false){if(broken&&!recover){notice("restoreOnly",true);return false}if(!validate(next)){notice("badBackup",true);return false}try{if(localStorage.getItem(KEY)!==raw){notice("conflict",true);return false}const data=JSON.stringify(next);localStorage.setItem(KEY,data);raw=data;s=next;broken=false;return true}catch{notice("storageError",true);return false}}
+function provider(v){const u=urlOf(v);if(!u)return "";const h=u.hostname.toLowerCase();if((h==="google.com"||h==="www.google.com"||h==="google.co.jp"||h==="www.google.co.jp")&&u.pathname.startsWith("/maps"))return "Google Maps";for(const [name,hosts] of PROVIDERS)if(hosts.some(x=>h===x||h.endsWith("."+x)))return name;return "Other"}
+function serviceName(v){return v==="Other"?tr("other"):v}
+function catName(id){const c=s.categories.find(x=>x.id===id);return c?c[s.lang]:tr("uncategorized")}
+function labelOf(a){return a.title||urlOf(a.url).hostname}
+function dateText(v){const d=new Date(v);return s.lang==="ja"?new Intl.DateTimeFormat("ja-JP",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d).replaceAll("/",".")+"（"+new Intl.DateTimeFormat("ja-JP",{weekday:"short"}).format(d)+"）":new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric"}).format(d)+" ("+new Intl.DateTimeFormat("en-US",{weekday:"short"}).format(d)+")"}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls){const b=el("button",text,cls);b.type="button";b.onclick=fn;return b}
+function options(id,arr,keep){const e=$(id),old=keep===undefined?e.value:keep;e.replaceChildren(...arr.map(([v,t])=>{const o=el("option",t);o.value=v;return o}));if(arr.some(x=>x[0]===old))e.value=old}
+function selections(){const cats=s.categories.map(c=>[c.id,c[s.lang]]);options("category",[["",tr("select")],...cats]);options("filterCategory",[["all",tr("all")],["",tr("uncategorized")],...cats]);options("filterService",[["all",tr("all")],...PROVIDERS.map(([p])=>[p,p]),["Other",tr("other")]]);options("filterStatus",[["all",tr("all")],["pending",tr("pending")],["done",tr("done")]]);options("sort",[["newest",tr("newest")],["oldest",tr("oldest")],["title",tr("titleSort")]])}
+function renderText(){document.documentElement.lang=s.lang;document.documentElement.dataset.theme=s.theme;document.querySelector("meta[name=theme-color]").content=s.theme==="dark"?"#0c1421":"#f5f7fa";$("lang").textContent=s.lang==="ja"?"EN":"JP";$("theme").textContent=s.lang==="ja"?(s.theme==="light"?"ダーク":"ライト"):(s.theme==="light"?"Dark":"Light");document.querySelectorAll("[data-t]").forEach(e=>e.textContent=tr(e.dataset.t));document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=tr(e.dataset.ph));$("formTitle").textContent=tr(editing?"editLink":"newLink");$("cancel").hidden=!editing;$("autoEnabled").checked=s.auto;selections();showDetect();renderLists();renderCats();$("save").disabled=broken;$("catName").disabled=broken}
+function showTab(name){tab=name;for(const n of ["add","list","review","settings"])$(n).hidden=n!==name;document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.tab===name);b.setAttribute("aria-selected",String(b.dataset.tab===name))});renderLists();renderCats()}
+function showDetect(){const p=provider($("url").value);$("detect").textContent=(p?tr("detected")+": "+serviceName(p)+" · ":"")+tr(detectStatus)}
+function youtubeId(u){if(provider(u.href)!=="YouTube")return "";let id=u.hostname==="youtu.be"||u.hostname.endsWith(".youtu.be")?u.pathname.split("/")[1]:u.searchParams.get("v")||(/^\/(shorts|live|embed)\//.test(u.pathname)?u.pathname.split("/")[2]:"");return /^[a-zA-Z0-9_-]{11}$/.test(id||"")?id:""}
+function stopFetch(){clearTimeout(timer);requestId++;if(controller)controller.abort();controller=null;fetchKey=""}
+function metadata(u){
+const p=provider(u.href),v=youtubeId(u);
+if(v)return {p,id:v,endpoint:"https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+v)};
+if(p==="Spotify"&&u.hostname==="open.spotify.com"){const m=u.pathname.match(/^\/(track|album|artist|playlist|episode|show)\/([A-Za-z0-9]+)\/?$/);if(m)return {p,id:m[2],endpoint:"https://open.spotify.com/oembed?url="+encodeURIComponent("https://open.spotify.com/"+m[1]+"/"+m[2])}}
+if(p==="Apple Music"){const m=u.pathname.match(/^\/([a-z]{2})\/(album|song|artist)\/[^/]+\/(\d+)\/?$/i),track=u.searchParams.get("i");if(m){const id=m[2]==="album"&&/^\d+$/.test(track||"")?track:m[3];return {p,id,endpoint:"https://itunes.apple.com/lookup?id="+id+"&country="+m[1].toLowerCase()}}}
+return null}
+function onUrl(){stopFetch();for(const [k,v] of Object.entries(autoValues))if($(k).value===v)$(k).value="";autoValues={};const u=urlOf($("url").value);detectStatus=u?"manual":$("url").value?"invalid":"urlHint";showDetect();if(!u||!s.auto)return;const meta=metadata(u);if(!meta)return;const seq=requestId;timer=setTimeout(()=>getMeta(meta,seq),450)}
+async function getMeta(meta,seq){if(seq!==requestId||!s.auto)return;fetchKey=meta.id;controller=new AbortController();const c=controller;const limit=setTimeout(()=>c.abort(),5000);detectStatus="saving";showDetect();try{const r=await fetch(meta.endpoint,{signal:c.signal,credentials:"omit",referrerPolicy:"no-referrer"});if(!r.ok)throw Error();const d=await r.json();if(seq!==requestId||fetchKey!==meta.id)return;let title=d.title,creator=d.author_name;if(meta.p==="Apple Music"){const x=(d.results||[]).find(a=>String(a.trackId)===meta.id||(a.wrapperType==="collection"&&String(a.collectionId)===meta.id)||(a.wrapperType==="artist"&&String(a.artistId)===meta.id));if(!x)throw Error();title=x.trackName||x.collectionName||x.artistName;creator=x.artistName}let filled=false;for(const [name,val,max] of [["title",title,240],["creator",creator,120]])if(typeof val==="string"&&val.trim()&&!$(name).value.trim()){$(name).value=val.trim().slice(0,max);autoValues[name]=$(name).value;filled=true}detectStatus=filled?"fetched":"manual"}catch{if(seq!==requestId)return;detectStatus="failed"}finally{clearTimeout(limit);if(seq===requestId){showDetect();controller=null}}}
+function clearForm(){stopFetch();editing=null;autoValues={};$("form").reset();$("category").value="";detectStatus="urlHint";renderText()}
+function startEdit(a){stopFetch();autoValues={};editing=a.id;$("url").value=a.url;$("title").value=a.title;$("creator").value=a.creator;$("note").value=a.note;$("category").value=a.category;detectStatus="manual";hideNotice();renderText();showTab("add");window.scrollTo(0,0)}
+$("url").addEventListener("input",onUrl);["title","creator"].forEach(k=>$(k).addEventListener("input",()=>delete autoValues[k]));
+$("form").onsubmit=e=>{e.preventDefault();hideNotice();const u=urlOf($("url").value);if(!u){notice("invalid",true);return}if(s.items.some(a=>a.url===u.href&&a.id!==editing)){notice("duplicate",true);return}const next=copy(),now=new Date().toISOString(),old=next.items.find(a=>a.id===editing);const a={id:old?old.id:uid(),url:u.href,title:$("title").value.trim(),creator:$("creator").value.trim(),category:$("category").value,note:$("note").value.trim(),created:old?old.created:now,updated:now,reviewed:old?old.reviewed:false};if(old)next.items[next.items.indexOf(old)]=a;else next.items.unshift(a);if(persist(next)){clearForm();showTab("list");notice(old?"updated":"saved")}};
+$("cancel").onclick=()=>{clearForm();hideNotice();showTab("list")};
+function action(a,type){const next=copy(),i=next.items.findIndex(x=>x.id===a.id);if(i<0)return;if(type==="delete"){if(!confirm(tr("deleteConfirm")))return;next.items.splice(i,1)}else{next.items[i].reviewed=!next.items[i].reviewed;next.items[i].updated=new Date().toISOString()}if(persist(next)){renderLists();notice(type==="delete"?"deleted":"updated")}}
+function card(a){const box=el("article",undefined,"item");box.append(el("h3",labelOf(a)));if(a.creator)box.append(el("p",a.creator,"muted"));const tags=el("div",undefined,"tags");tags.append(el("span",serviceName(provider(a.url)),"tag"),el("span",catName(a.category),"tag"),el("span",tr(a.reviewed?"done":"pending"),"tag "+(a.reviewed?"good":"warn")));box.append(tags,el("p",dateText(a.created)+" · "+urlOf(a.url).hostname,"muted"));if(a.note)box.append(el("p",a.note,"detail"));const row=el("div",undefined,"actions"),link=el("a",tr("open"),"buttonlink");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";row.append(link,btn(tr(a.reviewed?"undo":"mark"),()=>action(a,"toggle"),"primary"),btn(tr("edit"),()=>startEdit(a)),btn(tr("remove"),()=>action(a,"delete"),"danger"));box.append(row);return box}
+function counts(id){const total=s.items.length,done=s.items.filter(a=>a.reviewed).length;$(id).replaceChildren(...[[total,"all"],[total-done,"pending"],[done,"done"]].map(([n,k])=>{const e=el("div",undefined,"stat");e.append(el("strong",n.toLocaleString(s.lang==="ja"?"ja-JP":"en-US")),el("span",tr(k)));return e}))}
+function renderLists(){counts("stats");counts("reviewStats");const q=$("search").value.trim().toLowerCase(),c=$("filterCategory").value,p=$("filterService").value,status=$("filterStatus").value,sort=$("sort").value;let items=s.items.filter(a=>(c==="all"||c===a.category)&&(p==="all"||p===provider(a.url))&&(status==="all"||(status==="done")===a.reviewed)&&[a.url,a.title,a.creator,a.note,catName(a.category),provider(a.url)].join(" ").toLowerCase().includes(q));items.sort((a,b)=>sort==="title"?labelOf(a).localeCompare(labelOf(b),s.lang):sort==="oldest"?a.created.localeCompare(b.created):b.created.localeCompare(a.created));$("items").replaceChildren(...(items.length?items.map(card):[el("p",tr("empty"),"empty")]));const queue=s.items.filter(a=>!a.reviewed).sort((a,b)=>a.created.localeCompare(b.created));$("queue").replaceChildren(...(queue.length?queue.map(card):[el("p",tr("queueEmpty"),"empty")]))}
+for(const id of ["search","filterCategory","filterService","filterStatus","sort"])$(id).addEventListener(id==="search"?"input":"change",renderLists);
+function nameValid(v,skip){return v&&v.length<=40&&!s.categories.some(c=>c.id!==skip&&[c.ja,c.en].some(x=>x.toLowerCase()===v.toLowerCase()))}
+function renderCats(){$("catItems").replaceChildren(...s.categories.map(c=>{const row=el("div",undefined,"row");row.style.marginTop="8px";row.append(el("span",c[s.lang]),btn(tr("rename"),()=>{const x=prompt(tr("renamePrompt"),c[s.lang]);if(x===null)return;const v=x.trim();if(!nameValid(v,c.id)){notice("badCat",true);return}const next=copy(),a=next.categories.find(z=>z.id===c.id);a[s.lang]=v;if(persist(next)){renderText();notice("updated")}}),btn(tr("remove"),()=>{if(!confirm(tr("catDelete")))return;const next=copy();next.categories=next.categories.filter(z=>z.id!==c.id);next.items.forEach(a=>{if(a.category===c.id)a.category=""});if(persist(next)){renderText();notice("updated")}},"danger"));return row}))}
+$("catForm").onsubmit=e=>{e.preventDefault();const v=$("catName").value.trim();if(!nameValid(v)){notice("badCat",true);return}const next=copy();next.categories.push({id:uid(),ja:v,en:v});if(persist(next)){$("catName").value="";renderText();notice("saved")}};
+$("lang").onclick=()=>{if(broken){s.lang=s.lang==="ja"?"en":"ja";renderText();notice("restoreOnly",true);return}const next=copy();next.lang=s.lang==="ja"?"en":"ja";if(persist(next)){hideNotice();renderText()}};
+$("theme").onclick=()=>{if(broken){s.theme=s.theme==="light"?"dark":"light";renderText();notice("restoreOnly",true);return}const next=copy();next.theme=s.theme==="light"?"dark":"light";if(persist(next)){hideNotice();renderText()}};
+$("autoEnabled").onchange=()=>{const next=copy();next.auto=$("autoEnabled").checked;if(persist(next)){if(!s.auto){stopFetch();detectStatus="manual";showDetect()}else if(!editing)onUrl();notice("saved")}else $("autoEnabled").checked=s.auto};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{hideNotice();showTab(b.dataset.tab)});
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
+$("export").onclick=()=>{const content=broken?raw:JSON.stringify(s,null,2);if(content===null){notice("storageError",true);return}const url=URL.createObjectURL(new Blob([content],{type:"application/json"})),a=el("a");a.href=url;a.download="link-os-backup-"+stamp()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice("exported")};
+$("import").onclick=()=>$("file").click();
+$("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;try{if(f.size>8*1024*1024)throw Error();const next=JSON.parse(await f.text());if(!validate(next))throw Error();if(!confirm(tr("restoreConfirm")))return;if(persist(next,true)){clearForm();showTab("settings");notice("restored")}}catch{notice("badBackup",true)}finally{$("file").value=""}};
+renderText();showTab("add");if(broken){showTab("settings");notice("restoreOnly",true)}
+</script>
+</body>
+</html>
